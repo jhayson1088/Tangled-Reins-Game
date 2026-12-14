@@ -1,0 +1,17 @@
+{
+  "name": "tangled-reins",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tangled Reins: a co-op multiplayer Christmas party game on Cloudflare Workers + Durable Objects",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "load": "node scripts/loadtest.mjs",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
