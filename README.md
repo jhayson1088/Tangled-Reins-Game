@@ -8,7 +8,7 @@ to Manila landmarks and probinsya favourites before dawn. Built for 20+ players 
 - **Move:** WASD / arrow keys, hold the mouse button (you run toward the cursor), or the thumb joystick on phones.
 - You only pull when you push **outward at the end of your rope**. Pull in different directions and it's a tug-of-war.
 - Park on a glowing **parol** at a landmark. **More than half** of your jeepney's team must press **DROP** (Space / big red button) within 1 second.
-- **Aswang** swoop in and steal gifts: run into them to bonk them and save the gift. **Garlic** gives a 4-second pull boost.
+- **Aswang** swoop in and steal gifts: run into them to bonk them and save the gift. After you bonk an aswang you can't bonk **that same aswang** again for 5 seconds (a ⏳ ring shows your countdown), so teammates get their turn. **Garlic** gives a 4-second pull boost.
 - **H** = BEEP BEEP (jeepney horn).
 - 3 levels, 2½ minutes each, all at a mild difficulty that rises a little each level (slightly smaller stops, slightly tighter DROP timing, slightly faster aswang):
   - *Noche Buena in Manila*: SM Megamall, Luneta Park, Intramuros, Quiapo Church, Binondo, MOA, BGC… EDSA traffic slows the jeepney a little on the main road.

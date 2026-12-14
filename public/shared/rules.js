@@ -28,6 +28,9 @@ export const DROP_WINDOW = 1.0;
 export const GOBLIN_SPEED = 115;
 export const GOBLIN_FLEE_SPEED = 150;
 export const GOBLIN_STUN = 2.2;
+// After bonking an aswang, that player can't bonk the SAME aswang again for this long,
+// so one defender can't farm it and teammates get a turn.
+export const BONK_COOLDOWN = 5;
 
 export const INTRO_TIME = 6;
 export const AWARDS_TIME = 25;

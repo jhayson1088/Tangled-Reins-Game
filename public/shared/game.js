@@ -403,7 +403,7 @@ export class Game {
     const L = this.level, side = Math.floor(this.rng() * 4), u = this.rng();
     const x = side === 0 ? 0 : side === 1 ? L.w : u * L.w;
     const y = side === 2 ? 0 : side === 3 ? L.h : u * L.h;
-    this.goblins.push({ id: this.nextGoblinId++, x, y, vx: 0, vy: 0, state: 'hunt', carry: -1, t: 0, fx: 0, fy: 0, wa: this.rng() * 6.28 });
+    this.goblins.push({ id: this.nextGoblinId++, x, y, vx: 0, vy: 0, state: 'hunt', carry: -1, t: 0, fx: 0, fy: 0, wa: this.rng() * 6.28, cd: new Map() });
   }
 
   stepGoblins(dt) {
@@ -457,9 +457,11 @@ export class Game {
       // Bonks are checked here against server positions; clients never report hits.
       for (const p of this.players.values()) {
         if (!p.connected) continue;
+        if ((g.cd?.get(p.id) ?? -1) > this.time) continue; // this player is on cooldown for this aswang
         const dx = g.x - p.x, dy = g.y - p.y, d = Math.hypot(dx, dy);
         if (d < R.REINDEER_R + R.GOBLIN_R + 4) {
           g.state = 'stun'; g.t = R.GOBLIN_STUN;
+          (g.cd ??= new Map()).set(p.id, this.time + R.BONK_COOLDOWN);
           g.vx = (dx / (d || 1)) * 280; g.vy = (dy / (d || 1)) * 280;
           p.stats.bonks++;
           this.addPts(p, R.POINTS.bonk);
@@ -467,9 +469,9 @@ export class Game {
             this.sleighs[g.carry].presents++;
             p.stats.rescues++;
             this.addPts(p, R.POINTS.rescue);
-            this.events.push({ e: 'rs', p: p.id, s: g.carry });
+            this.events.push({ e: 'rs', p: p.id, s: g.carry, g: g.id });
             g.carry = -1;
-          } else this.events.push({ e: 'bk', p: p.id });
+          } else this.events.push({ e: 'bk', p: p.id, g: g.id });
           break;
         }
       }

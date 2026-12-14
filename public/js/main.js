@@ -16,7 +16,7 @@ const S = {
   me: { x: 0, y: 0, ok: false, heading: -Math.PI / 2 },
   myCn: 0, mySleigh: 0,
   sleighDisp: [], playerDisp: new Map(),
-  effects: [], cam: { x: 0, y: 0, zoom: 1 },
+  effects: [], bonkCd: new Map(), cam: { x: 0, y: 0, zoom: 1 },
   result: null, final: null, lastTickSec: -1, introShownFor: -1,
   points: new Map(), // id -> [levelPts, totalPts]
 };
@@ -186,7 +186,7 @@ function loadLevel(i, seed) {
   S.level = R.buildLevel(i, seed);
   S.level.seed = seed;
   S.delivered = S.level.houses.map(() => false);
-  S.snaps = []; S.sleighDisp = []; S.playerDisp.clear(); S.effects = [];
+  S.snaps = []; S.sleighDisp = []; S.playerDisp.clear(); S.effects = []; S.bonkCd.clear();
   S.introShownFor = -1;
 }
 
@@ -263,11 +263,13 @@ function onEvent(e) {
     case 'lo': toast('🦇 The aswang flew off with a gift… so close!', 'bad'); break;
     case 'rs': {
       toast(`🧄 ${pname(e.p)} bonked an aswang and saved a gift! Legend!`, 'good');
+      if (e.p === S.myId && e.g != null) S.bonkCd.set(e.g, performance.now() + R.BONK_COOLDOWN * 1000);
       const p = posOf(e.p); if (p) popText(p.x, p.y - 20, e.p === S.myId ? `RESCUED! +${R.POINTS.bonk + R.POINTS.rescue}` : 'RESCUED!', '#6bf178');
       sfx.bonk();
       break;
     }
-    case 'bk': { const p = posOf(e.p); if (p) popText(p.x, p.y - 20, e.p === S.myId ? `BONK! +${R.POINTS.bonk}` : 'BONK!', '#ff5964'); sfx.bonk(); break; }
+    case 'bk': { if (e.p === S.myId && e.g != null) S.bonkCd.set(e.g, performance.now() + R.BONK_COOLDOWN * 1000);
+      const p = posOf(e.p); if (p) popText(p.x, p.y - 20, e.p === S.myId ? `BONK! +${R.POINTS.bonk}` : 'BONK!', '#ff5964'); sfx.bonk(); break; }
     case 'cr': if (mineS || S.latest.sl.length === 1) { toast(`💥 CRASH! A gift fell off ${sname(e.s)}`, 'bad'); sfx.crash(); } break;
     case 'ca': {
       const p = posOf(e.p); if (p) popText(p.x, p.y - 20, e.p === S.myId ? `🧄 GARLIC BOOST +${R.POINTS.carrot}` : '🧄 GARLIC!', '#f1e9c9');
@@ -528,7 +530,8 @@ function frame() {
     const ga = a && a.goblins.get(id), gb = b && b.goblins.get(id);
     let x = g[1], y = g[2];
     if (ga && gb) { x = lerp(ga[1], gb[1], k); y = lerp(ga[2], gb[2], k); }
-    goblins.push({ id, x, y, state: g[3], carry: g[4] });
+    const cdLeft = ((S.bonkCd.get(id) ?? 0) - performance.now()) / 1000;
+    goblins.push({ id, x, y, state: g[3], carry: g[4], cd: cdLeft > 0 ? cdLeft : 0 });
   }
 
   // Camera

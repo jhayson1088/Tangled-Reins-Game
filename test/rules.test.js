@@ -358,3 +358,32 @@ test('the DROP window shrinks per level', () => {
   g.stepVotes();
   assert.equal(g.delivered[0], true);
 });
+
+test('a player must wait 5 s before bonking the same aswang again; teammates can bonk it meanwhile', () => {
+  const g = new Game({ seed: 3 });
+  const a = g.addPlayer('Ana'), b = g.addPlayer('Ben');
+  g.startGame(); while (g.phase !== 'play') g.tick(0.05);
+  g.goblinQueue = [];
+  g.spawnGoblin();
+  const gob = g.goblins[0];
+  const pa = g.players.get(a.id), pb = g.players.get(b.id);
+  pb.x = -9999; pb.y = -9999;
+  const bonksOf = (p) => p.stats.bonks;
+  const park = (p) => { p.x = gob.x; p.y = gob.y; };
+  // Ana bonks it.
+  park(pa); g.stepGoblins(0.05);
+  assert.equal(bonksOf(pa), 1);
+  // Wait until the stun wears off, still inside Ana's 5 s cooldown: Ana sitting on it does nothing.
+  for (let t = 0; t < R.GOBLIN_STUN + 0.5; t += 0.05) { g.time += 0.05; g.stepGoblins(0.05); park(pa); }
+  assert.notEqual(gob.state, 'stun');
+  g.time += 0.05; g.stepGoblins(0.05);
+  assert.equal(bonksOf(pa), 1, 'Ana is on cooldown for this aswang');
+  // Ben can bonk it during Ana's cooldown.
+  pa.x = -9999; pa.y = -9999; park(pb); g.stepGoblins(0.05);
+  assert.equal(bonksOf(pb), 1, 'a teammate can bonk it');
+  // After 5 s from her bonk, Ana can bonk it again.
+  pb.x = -9999; pb.y = -9999;
+  for (let t = 0; t < R.BONK_COOLDOWN; t += 0.05) { g.time += 0.05; g.stepGoblins(0.05); }
+  park(pa); g.stepGoblins(0.05);
+  assert.equal(bonksOf(pa), 2, 'Ana can bonk again after the cooldown');
+});

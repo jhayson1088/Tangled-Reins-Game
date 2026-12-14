@@ -1,5 +1,5 @@
 // Canvas renderer, Pasko sa Pinas edition. Pure drawing: main.js builds a `view` each frame.
-import { ROPE, SLEIGH_R, CHIMNEY_R } from '../shared/rules.js';
+import { ROPE, SLEIGH_R, CHIMNEY_R, BONK_COOLDOWN } from '../shared/rules.js';
 
 let darkCanvas = null;
 const drops = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2.5, v: 0.4 + Math.random() * 0.8, c: Math.floor(Math.random() * 5) }));
@@ -134,6 +134,7 @@ export function render(ctx, W, H, v) {
   for (const g of v.goblins) {
     if (!visible(g.x, g.y)) continue;
     drawAswang(ctx, g, t);
+    if (g.cd > 0) drawBonkCooldown(ctx, g);
   }
 
   // Reindeer
@@ -431,6 +432,19 @@ function drawJeepney(ctx, s, k, t) {
   ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
   for (let i = -34; i < 18; i += 10) { ctx.beginPath(); ctx.moveTo(i, -9); ctx.lineTo(i + 6, 9); ctx.stroke(); }
   // tiny parol on the roof
+  ctx.restore();
+}
+
+// Only you see this: you bonked this aswang and must wait before bonking it again.
+function drawBonkCooldown(ctx, g) {
+  const frac = Math.min(1, g.cd / BONK_COOLDOWN);
+  ctx.save();
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.arc(g.x, g.y, 34, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#9ecbff';
+  ctx.beginPath(); ctx.arc(g.x, g.y, 34, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2); ctx.stroke();
+  ctx.font = '900 13px system-ui';
+  label(ctx, `⏳ ${Math.ceil(g.cd)}s`, g.x, g.y - 46, '#9ecbff', '#10213f');
   ctx.restore();
 }
 
